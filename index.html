@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Study Timer Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+
+body{
+background:#000;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+color:#fff;
+}
+
+.card{
+width:500px;
+padding:40px;
+border-radius:25px;
+background:rgba(255,255,255,0.05);
+backdrop-filter:blur(20px);
+box-shadow:0 0 60px rgba(255,255,255,0.05);
+text-align:center;
+}
+
+h1{
+font-size:20px;
+margin-bottom:15px;
+}
+
+.modes{
+display:flex;
+justify-content:center;
+gap:10px;
+margin-bottom:20px;
+flex-wrap:wrap;
+}
+
+.mode-btn{
+padding:6px 12px;
+border-radius:15px;
+border:1px solid #555;
+background:transparent;
+color:#fff;
+cursor:pointer;
+transition:0.3s;
+}
+
+.mode-btn:hover{
+background:#fff;
+color:#000;
+}
+
+.timer{
+font-size:55px;
+margin:20px 0;
+font-weight:800;
+}
+
+.controls button{
+padding:8px 18px;
+margin:5px;
+border:none;
+border-radius:20px;
+background:#fff;
+color:#000;
+cursor:pointer;
+font-weight:600;
+}
+
+.stop-alarm{
+background:red !important;
+color:#fff !important;
+}
+
+.custom-section{
+margin-top:20px;
+}
+
+input{
+padding:6px;
+border-radius:10px;
+border:none;
+width:80px;
+text-align:center;
+margin-right:5px;
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+
+<h1>25m Study | 5m Small Break | 15m Big Break</h1>
+
+<div class="modes">
+<button class="mode-btn" onclick="switchPhase(0)">25m Study</button>
+<button class="mode-btn" onclick="switchPhase(1)">5m Break</button>
+<button class="mode-btn" onclick="switchPhase(2)">15m Break</button>
+</div>
+
+<div class="timer" id="timer">25:00</div>
+
+<div class="controls">
+<button onclick="startTimer()">Start</button>
+<button onclick="pauseTimer()">Pause</button>
+<button onclick="resetTimer()">Reset</button>
+<button class="stop-alarm" onclick="stopAlarm()">Stop Alarm</button>
+</div>
+
+<div class="custom-section">
+<h3>Custom Timer</h3>
+<input type="number" id="customMinutes" placeholder="Minutes">
+<button onclick="setCustom()">Set</button>
+</div>
+
+</div>
+
+<audio id="alarmSound" loop>
+<source src="galaxy-meme.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+let phases = [
+{label:"Study", time:1500},
+{label:"Small Break", time:300},
+{label:"Big Break", time:900}
+];
+
+let currentPhase = 0;
+let time = phases[currentPhase].time;
+let interval = null;
+
+const timerDisplay = document.getElementById("timer");
+const alarm = document.getElementById("alarmSound");
+
+function updateDisplay(){
+let m = Math.floor(time/60);
+let s = time%60;
+timerDisplay.innerText =
+m.toString().padStart(2,'0') + ":" +
+s.toString().padStart(2,'0');
+}
+
+function startTimer(){
+if(interval) return;
+
+interval = setInterval(()=>{
+if(time > 0){
+time--;
+updateDisplay();
+}else{
+triggerAlarm();
+nextPhase();
+}
+},1000);
+}
+
+function pauseTimer(){
+clearInterval(interval);
+interval = null;
+}
+
+function resetTimer(){
+pauseTimer();
+time = phases[currentPhase].time;
+updateDisplay();
+}
+
+function triggerAlarm(){
+alarm.currentTime = 0;
+alarm.play();
+}
+
+function stopAlarm(){
+alarm.pause();
+alarm.currentTime = 0;
+}
+
+function nextPhase(){
+clearInterval(interval);
+interval = null;
+
+currentPhase++;
+if(currentPhase >= phases.length){
+currentPhase = 0;
+}
+
+time = phases[currentPhase].time;
+updateDisplay();
+startTimer();
+}
+
+function switchPhase(index){
+pauseTimer();
+stopAlarm();
+currentPhase = index;
+time = phases[currentPhase].time;
+updateDisplay();
+startTimer();
+}
+
+function setCustom(){
+let mins = document.getElementById("customMinutes").value;
+if(mins && mins > 0){
+pauseTimer();
+stopAlarm();
+time = mins * 60;
+updateDisplay();
+}
+}
+
+updateDisplay();
+</script>
+
+</body>
+</html>
